@@ -1,0 +1,36 @@
+# Dependencies and generated caches (npm install / graphify update / Python rebuild them)
+node_modules/
+__pycache__/
+*.pyc
+graphify-out/
+dashboard/.impeccable/
+
+# This machine's tool settings and state (Claude Code, Codex, oh-my-claudecode, Playwright MCP)
+.claude/
+.codex/
+.omc/
+.playwright-mcp/
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Blender sources and backups: too big for GitHub (office.blend 1.3 GB, backups 7.8 GB), they stay in OneDrive.
+# The exported .glb files are tracked with Git LFS (.gitattributes)
+*.blend
+*.blend1
+blender/backup/
+
+# The Obsidian vault stays out of the repo (owner's choice, 2026-10-19)
+3D Office Vault/
+vault-manifest.json
+
+# Secrets - the same patterns the dashboard hides
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+*.p12
+*.pfx

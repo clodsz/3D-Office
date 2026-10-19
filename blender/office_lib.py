@@ -5,8 +5,12 @@
 import bpy, math, os
 from mathutils import Vector, Matrix, Euler, Quaternion
 
+# Two folders since 2026-10-19 (owner: the raw files stay in OneDrive, the code moved out): BASE holds the raw sources
+# (agen/ and furnitur/ originals, office.blend), REPO is the git repo the dashboard runs from - the export goes there.
+# Load this file from REPO: exec(open(r"C:\Users\Rifqi I. Haque\Projects\3D-Office-Bengkelin\blender\office_lib.py", ...))
 BASE = r"C:\Users\Rifqi I. Haque\OneDrive\Documents\3d agent bengkelin"
-OUT_GLB = os.path.join(BASE, "dashboard", "public", "office.glb")
+REPO = r"C:\Users\Rifqi I. Haque\Projects\3D-Office-Bengkelin"
+OUT_GLB = os.path.join(REPO, "dashboard", "public", "office.glb")
 OUT_BLEND = os.path.join(BASE, "blender", "office.blend")
 R = math.radians
 

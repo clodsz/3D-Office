@@ -1,0 +1,15 @@
+{
+  "name": "bengkelin-monitor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local, read-only Claude Code monitoring dashboard for Bengkelin (2D + 3D office).",
+  "scripts": {
+    "start": "node server.mjs",
+    "setup": "node setup.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

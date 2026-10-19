@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bengkelin Monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 28'%3E%3Cg fill='none' stroke='%232563eb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 16a12 12 0 0 1 24 0v3.5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z'/%3E%3Crect x='8.5' y='11.5' width='17' height='9.5' rx='4.75'/%3E%3Cpath d='M2.5 15.5v4M31.5 15.5v4'/%3E%3C/g%3E%3Cg fill='%232563eb'%3E%3Crect x='13.2' y='13.6' width='2.2' height='5.2' rx='1.1'/%3E%3Crect x='18.6' y='13.6' width='2.2' height='5.2' rx='1.1'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<!-- Urbanist: the type of the SAMS glass cards (cluster.js); without the network the canvas falls back to Segoe UI -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<div class="shell">
+  <nav class="rail" aria-label="Navigasi utama">
+    <button data-page="overview" aria-current="page"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Overview</button>
+    <button data-page="agents"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Agents</button>
+    <button data-page="live"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg></span>Workflows</button>
+    <button data-page="whiteboard" title="Whiteboard: rencana tim lengkap"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21l4-4 4 4M6 9h7M6 12h4"/></svg></span>Whiteboard</button>
+    <button data-page="kanban" title="Kanban: semua task per lajur"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/></svg></span>Kanban</button>
+    <button data-page="design" title="Design Board: semua kerja per alur"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>Design</button>
+    <button data-page="logs"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Logs</button>
+    <button data-page="history"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg></span>Reports</button>
+    <button data-page="settings"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>Settings</button>
+    <div class="rail-foot">
+      <button class="ceo" id="ceo-card" title="Gold · CEO — lihat di 3D"><img src="/ceo.png" alt="" width="46" height="46"><b>Gold</b></button>
+    </div>
+  </nav>
+
+  <aside class="explorer" aria-label="Penjelajah sesi">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 28"><path class="ln" d="M5 16a12 12 0 0 1 24 0v3.5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z"/><rect class="ln" x="8.5" y="11.5" width="17" height="9.5" rx="4.75"/><rect class="dot" x="13.2" y="13.6" width="2.2" height="5.2" rx="1.1"/><rect class="dot" x="18.6" y="13.6" width="2.2" height="5.2" rx="1.1"/><path class="ln" d="M2.5 15.5v4M31.5 15.5v4"/></svg></span><b>BENGKELIN</b><small>Claude Code Monitor</small></div>
+    <div class="ex-head">Explorer</div>
+    <div id="tree" class="tree"></div>
+    <div class="ex-foot">
+      <label class="foot-row" id="ws-card" title="Sesi tim yang ditampilkan">
+        <span class="fr-dot" id="ws-dot" aria-hidden="true"></span>
+        <span class="fr-txt"><small id="ws-mode">Tim sesi · otomatis</small><b id="ws-team">Belum ada sesi</b></span>
+        <span class="fr-end" aria-hidden="true"><span data-i="chevrons"></span></span>
+        <select id="ws-team-sel" aria-label="Sesi tim yang ditampilkan"></select>
+      </label>
+      <button class="foot-row" id="core-card" title="Detail kesehatan">
+        <span class="fr-dot" id="core-dot" aria-hidden="true"></span>
+        <span class="fr-txt"><small>Bengkelin Core</small><b id="core-txt">…</b></span>
+      </button>
+      <div class="gitbar" id="gitbar"></div>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <div class="topbar">
+      <label class="cmd"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" id="q" placeholder="Cari sesi, branch, worktree, area…" aria-label="Cari sesi"><kbd>Ctrl K</kbd></label>
+      <div class="top-end">
+        <button class="icon-btn" id="help-btn" aria-haspopup="dialog" aria-controls="help-dialog" aria-label="Bantuan" title="Bantuan, legenda status & shortcut (?)"><span data-i="help"></span></button>
+      </div>
+    </div>
+
+    <div id="conn" class="conn" role="status" hidden></div>
+
+    <section id="page-overview" class="page ov">
+      <h1 class="sr-only">Overview</h1>
+      <div class="stage" id="stage">
+        <div id="view-2d" class="view-2d"><div id="overview-list"></div></div>
+        <div id="view-3d" class="view-3d" hidden>
+          <div id="office" class="office" aria-label="Kantor 3D: tiap workstation adalah satu sesi. Klik robot atau layarnya untuk membuka detail; daftar lengkap ada di Alur kerja."></div>
+          <div class="office-bar">
+            <button class="icon-btn" id="cam-reset" aria-label="Reset view" title="Reset view"><span data-i="reset"></span></button>
+            <button class="icon-btn" id="cam-focus" aria-label="Fokus ke sesi terpilih" title="Fokus ke sesi terpilih" disabled><span data-i="focus"></span></button>
+            <button class="icon-btn" id="team-line" aria-pressed="false" aria-label="Kumpulkan tim" title="Kumpulkan tim (robot berjalan ke depan dan menyapa)"><span data-i="users"></span></button>
+            <button class="icon-btn" id="office-full" aria-pressed="false" aria-label="Layar penuh" title="Layar penuh (F)"><span data-i="maximize"></span></button>
+            <span class="sep" aria-hidden="true"></span>
+            <label class="switch-label"><input type="checkbox" class="switch" id="anim-toggle"> Animasi</label>
+            <button class="icon-btn" id="look-btn" aria-expanded="false" aria-controls="look-menu" aria-label="Tampilan 3D" title="Tampilan: kualitas, robot, lantai"><span data-i="sliders"></span></button>
+            <div class="look-menu" id="look-menu" hidden>
+              <label>Kualitas <select id="quality" class="sm"><option value="high">Tinggi</option><option value="low">Rendah</option></select></label>
+              <label>Robot <select id="robot-finish" class="sm"><option value="gloss">Glossy</option><option value="metal">Metalik</option></select></label>
+              <label>Lantai <select id="floor-finish" class="sm"><option value="gloss">Glossy</option><option value="metal">Metalik</option></select></label>
+            </div>
+            <span id="office-msg" class="office-msg"></span>
+            <button class="icon-btn bar-hide" id="bar-hide" aria-label="Sembunyikan toolbar" title="Sembunyikan toolbar"><span data-i="panelBottomClose"></span></button>
+          </div>
+          <button class="icon-btn bar-show" id="bar-show" hidden aria-label="Tampilkan toolbar" title="Tampilkan toolbar"><span data-i="sliders"></span></button>
+        </div>
+        <button id="side-show" class="side-show" hidden aria-label="Tampilkan panel Butuh tindakan"><span data-i="panelRightOpen"></span>Butuh tindakan <span class="badge" id="side-show-n" data-n="0">0</span></button>
+        <div class="side">
+          <section class="panel digest" id="digest" aria-labelledby="dg-h" hidden></section>
+          <section class="panel queue" aria-labelledby="queue-h">
+            <h2 id="queue-h">Butuh tindakan <span class="badge" id="queue-count" data-n="0">0</span><span class="q-ok"><span data-i="done"></span>Semua aman</span>
+              <button class="icon-btn side-hide" id="side-hide" aria-label="Sembunyikan panel" title="Sembunyikan panel"><span data-i="panelRightClose"></span></button></h2>
+            <ol id="queue" class="qlist"></ol>
+            <div id="queue-foot" class="qfoot"></div>
+          </section>
+          <section class="panel usage" aria-labelledby="mdl-h">
+            <h2 id="mdl-h">Model Aktif</h2>
+            <div id="models"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="dock panel">
+        <section class="dock-log">
+          <div class="dock-tabs">
+            <div class="dtabs" role="tablist" aria-label="Panel bawah">
+            <button role="tab" data-btab="terminal" aria-selected="true">TERMINAL</button>
+            <button role="tab" data-btab="output">OUTPUT</button>
+            <button role="tab" data-btab="events">EVENT LOG</button>
+            <button role="tab" data-btab="problems">PROBLEMS <span class="badge" id="att-count">0</span></button>
+            </div>
+            <span class="dock-tools">
+              <select id="dock-agent" class="sm" aria-label="Agen yang ditampilkan"></select>
+              <button class="icon-btn" id="dock-term" title="Terminal baru di folder sesi tim" aria-label="Terminal baru di folder sesi tim" disabled><span data-i="terminal"></span></button>
+              <button class="icon-btn" id="dock-clear" title="Bersihkan tampilan (data tidak dihapus)" aria-label="Bersihkan tampilan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+            </span>
+          </div>
+          <ol id="dock-list" class="log" role="tabpanel" aria-label="Isi panel bawah"></ol>
+        </section>
+        <section class="dock-box" aria-labelledby="orc-h">
+          <h2 id="orc-h">Status Orkestrasi</h2>
+          <div id="counts"></div>
+        </section>
+        <section class="dock-box" aria-labelledby="src-h">
+          <h2 id="src-h">Sumber Data</h2>
+          <div id="services"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="page-agents" class="page scroll" hidden>
+      <h1>Agents</h1>
+      <p class="muted small" id="agents-sub"></p>
+      <div id="agents-grid" class="agents-grid"></div>
+    </section>
+
+    <!-- the 3D boards in full (app.js BOARDS) -->
+    <section id="page-whiteboard" class="page scroll board-page" hidden></section>
+    <section id="page-kanban" class="page scroll board-page" hidden></section>
+    <section id="page-design" class="page scroll board-page" hidden></section>
+
+    <section id="page-logs" class="page scroll" hidden>
+      <h1>Logs</h1>
+      <div class="toolbar logs-bar">
+        <div class="dtabs" role="tablist" aria-label="Log">
+          <button role="tab" data-ltab="terminal" aria-selected="true">TERMINAL</button>
+          <button role="tab" data-ltab="output">OUTPUT</button>
+          <button role="tab" data-ltab="events">EVENT LOG</button>
+          <button role="tab" data-ltab="problems">PROBLEMS</button>
+        </div>
+        <select id="logs-sess" class="sm" aria-label="Sesi yang ditampilkan"></select>
+        <input type="search" id="logs-q" class="sm" placeholder="Cari di log…" aria-label="Cari di log">
+      </div>
+      <div class="filters" id="filters-logs"></div>
+      <ol id="logs-list" class="log logs-full" aria-label="Log"></ol>
+    </section>
+
+    <section id="page-live" class="page scroll" hidden>
+      <h1>Workflows</h1>
+      <div class="toolbar"><div class="filters" id="filters-live"></div></div>
+      <div id="live-list" class="table-wrap"></div>
+    </section>
+
+    <section id="page-history" class="page scroll" hidden>
+      <div class="rep-head">
+        <h1>Reports</h1>
+        <div class="seg" id="rep-range" role="radiogroup" aria-label="Periode laporan">
+          <button role="radio" data-days="1" aria-checked="false">Hari ini</button>
+          <button role="radio" data-days="7" aria-checked="true">7 hari</button>
+          <button role="radio" data-days="30" aria-checked="false">30 hari</button>
+        </div>
+        <span class="muted small" id="rep-note"></span>
+      </div>
+      <div id="rep-kpis" class="rep-kpis"></div>
+      <div class="rep-grid">
+        <section class="panel rep-card rep-days-card" aria-labelledby="rep-days-h"><h2 id="rep-days-h">Aktivitas per hari</h2><div id="rep-days" class="rep-days"></div></section>
+        <section class="panel rep-card" aria-labelledby="rep-roles-h"><h2 id="rep-roles-h">Kerja per peran</h2><div id="rep-roles"></div></section>
+        <section class="panel rep-card" aria-labelledby="rep-tools-h"><h2 id="rep-tools-h">Tool terbanyak</h2><div id="rep-tools"></div></section>
+        <section class="panel rep-card" aria-labelledby="rep-files-h"><h2 id="rep-files-h">File paling sering diubah</h2><div id="rep-files"></div></section>
+      </div>
+      <h2 class="rep-sub">Sesi</h2>
+      <div class="toolbar"><div class="filters" id="filters-history"></div></div>
+      <div id="history-list" class="table-wrap"></div>
+    </section>
+
+    <section id="page-settings" class="page scroll" hidden>
+      <h1>Settings</h1>
+      <form id="settings" class="settings"></form>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span class="sb-item"><span data-i="folder"></span><span id="sb-root"></span></span>
+    <span class="sb-item"><span data-i="alert"></span><span id="sb-att"></span></span>
+    <button class="icon-btn" id="notify-btn" title="Izinkan notifikasi browser" aria-label="Izinkan notifikasi browser"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+  </footer>
+</div>
+
+<aside id="drawer" class="drawer" hidden aria-labelledby="d-title" role="dialog" aria-modal="false">
+  <header class="d-head">
+    <div>
+      <div id="d-agent" class="d-agent" hidden></div>
+      <h2 id="d-title"></h2>
+      <div id="d-meta" class="muted small"></div>
+    </div>
+    <div class="d-head-tools"><button class="icon-btn" id="d-raw" aria-label="Raw event" title="Event mentah (data asli)"><span data-i="code"></span></button><button class="icon-btn" id="d-close" aria-label="Tutup detail" title="Tutup (Esc)"><span data-i="x"></span></button></div>
+  </header>
+  <div id="d-status" class="d-status"></div>
+  <div class="d-actions">
+    <button id="d-copy" class="primary" title="Salin perintah untuk melanjutkan sesi ini di terminal"><span data-i="copy"></span>Salin claude --resume</button>
+    <button id="d-term" title="Membuka terminal BARU di folder sesi — bukan terminal sesi yang sedang berjalan"><span data-i="terminal"></span>Terminal di folder</button>
+    <button id="d-folder"><span data-i="folder"></span>Buka Folder</button>
+    <button id="d-ack" hidden></button>
+  </div>
+  <div role="tablist" class="tabs sub" aria-label="Detail sesi">
+    <button role="tab" data-dtab="summary" aria-selected="true">Summary</button>
+    <button role="tab" data-dtab="timeline">Timeline</button>
+    <button role="tab" data-dtab="files">File Changes</button>
+    <button role="tab" data-dtab="commands">Commands &amp; Tests</button>
+    <button role="tab" data-dtab="talk">Conversation</button>
+  </div>
+  <div id="d-body" class="d-body" role="tabpanel" tabindex="0"></div>
+</aside>
+
+<dialog id="health-panel" aria-labelledby="hp-h"><header class="dlg-head"><h2 id="hp-h">Kesehatan sumber data</h2><form method="dialog"><button class="icon-btn" aria-label="Tutup" title="Tutup (Esc)" autofocus><span data-i="x"></span></button></form></header><div id="hp-body"></div></dialog>
+<dialog id="raw-dialog" aria-labelledby="raw-h"><header class="dlg-head"><h2 id="raw-h">Raw event</h2><form method="dialog"><button class="icon-btn" aria-label="Tutup" title="Tutup (Esc)" autofocus><span data-i="x"></span></button></form></header><p class="warn">Data mentah mungkin sensitif. Secret sudah disamarkan, tapi path dan nama tool tetap terlihat.</p><pre id="raw-body"></pre></dialog>
+<dialog id="help-dialog" aria-labelledby="help-h"><header class="dlg-head"><h2 id="help-h">Bantuan</h2><form method="dialog"><button class="icon-btn" aria-label="Tutup" title="Tutup (Esc)" autofocus><span data-i="x"></span></button></form></header><div id="help-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="sr-status" class="sr-only" role="status"></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

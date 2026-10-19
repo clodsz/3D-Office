@@ -5,12 +5,11 @@
 import bpy, math, os
 from mathutils import Vector, Matrix, Euler, Quaternion
 
-# Two folders since 2026-10-19 (owner: the raw files stay in OneDrive, the code moved out): BASE holds the raw sources
-# (agen/ and furnitur/ originals, office.blend), REPO is the git repo the dashboard runs from - the export goes there.
-# Load this file from REPO: exec(open(r"C:\Users\Rifqi I. Haque\Projects\3D-Office-Bengkelin\blender\office_lib.py", ...))
+# BASE is the development folder (owner, 2026-10-19): the raw sources (agen/ and furnitur/ originals, office.blend) and
+# the dev checkout of the repo. An export lands in its dashboard first, is checked there, and reaches the stable copy
+# Bengkelin runs from (C:\Users\Rifqi I. Haque\Projects\3D-Office-Bengkelin) only through a PR and a pull
 BASE = r"C:\Users\Rifqi I. Haque\OneDrive\Documents\3d agent bengkelin"
-REPO = r"C:\Users\Rifqi I. Haque\Projects\3D-Office-Bengkelin"
-OUT_GLB = os.path.join(REPO, "dashboard", "public", "office.glb")
+OUT_GLB = os.path.join(BASE, "dashboard", "public", "office.glb")
 OUT_BLEND = os.path.join(BASE, "blender", "office.blend")
 R = math.radians
 
